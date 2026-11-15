@@ -18,7 +18,10 @@ load_dotenv()
 st.set_page_config(page_title="Ask My Resume", page_icon="📄")
 
 # ── Config ──
-MODEL_ID = "Qwen/Qwen2.5-7B-Instruct"
+MODEL_ID = "Qwen/Qwen2.5-7B-Instruct"  # original model used for the assignment
+# Hugging Face inference providers add and drop models over time. If the primary model
+# is not served by any enabled provider, fall back to models that are currently live.
+FALLBACK_MODELS = ["Qwen/Qwen2.5-72B-Instruct", "openai/gpt-oss-20b"]
 EMBED_MODEL = "all-MiniLM-L6-v2"
 
 
@@ -54,14 +57,44 @@ def load_all_documents(data_dir="data"):
     return docs
 
 
+def _model_unavailable(err):
+    """True when the error means the model is not served by any enabled provider."""
+    msg = str(err).lower()
+    return any(s in msg for s in (
+        "model_not_supported", "not supported by any provider", "model not found",
+        "no inference provider", "is not available",
+    ))
+
+
 def ask_llm(hf_client, prompt):
-    response = hf_client.chat_completion(
-        model=MODEL_ID,
-        messages=[{"role": "user", "content": prompt}],
-        max_tokens=300,
-        temperature=0.1,
-    )
-    answer = response.choices[0].message.content.strip()
+    # Try the model that worked last time first, then the primary, then fallbacks.
+    candidates = []
+    for m in [st.session_state.get("active_model"), MODEL_ID, *FALLBACK_MODELS]:
+        if m and m not in candidates:
+            candidates.append(m)
+    last_err = None
+    for model in candidates:
+        try:
+            response = hf_client.chat_completion(
+                model=model,
+                messages=[{"role": "user", "content": prompt}],
+                # gpt-oss is a reasoning model, so give it room for its reasoning tokens
+                max_tokens=1000 if "gpt-oss" in model else 300,
+                temperature=0.1,
+            )
+        except Exception as err:
+            if _model_unavailable(err):
+                last_err = err
+                continue
+            raise
+        answer = (response.choices[0].message.content or "").strip()
+        if not answer:
+            last_err = RuntimeError(f"{model} returned an empty answer")
+            continue
+        st.session_state["active_model"] = model
+        break
+    else:
+        raise last_err
     for cutoff in ["Context:", "Question:", "\n\n\n"]:
         if cutoff in answer:
             answer = answer[:answer.index(cutoff)].strip()
@@ -191,7 +224,10 @@ with st.sidebar:
         help="Supplement the default profile with additional documents (resume, CV, SOQ, etc.).",
     )
     st.divider()
-    st.write(f"**Model:** {MODEL_ID}")
+    active = st.session_state.get("active_model", MODEL_ID)
+    st.write(f"**Model:** {active}")
+    if active != MODEL_ID:
+        st.caption(f"Fallback in use: {MODEL_ID} is not currently served by an enabled provider.")
     st.divider()
     st.caption("BSAN 6200 | Assignment 5 | Option A")
 

@@ -62,7 +62,7 @@ Open `notebooks/rag_pipeline.ipynb` in Jupyter and run all cells top-to-bottom.
 
 | Component | Tool / Model |
 |---|---|
-| LLM | Qwen/Qwen2.5-7B-Instruct (via HuggingFace Inference API) |
+| LLM | Qwen/Qwen2.5-7B-Instruct (via HuggingFace Inference API); falls back automatically to Qwen/Qwen2.5-72B-Instruct, then openai/gpt-oss-20b, if a provider stops serving it |
 | Embeddings | sentence-transformers/all-MiniLM-L6-v2 (local, free) |
 | Vector Store | NumPy cosine similarity |
 | UI | Streamlit |
