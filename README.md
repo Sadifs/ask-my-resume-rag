@@ -73,6 +73,7 @@ Open `notebooks/rag_pipeline.ipynb` in Jupyter and run all cells top-to-bottom.
 ## 6. Paid vs. Free Path
 
 - **Free path used:** HuggingFace Inference API (free tier) for LLM; `sentence-transformers` for local embeddings — no credit card required
+- **When the free tier runs out:** the HuggingFace free tier includes a small monthly allowance. If it is used up (HTTP 402) or the model service is unreachable, the app switches to retrieval-only mode and answers with the most relevant passages instead of an error. Live app: [ask-my-resume-sadaf.streamlit.app](https://ask-my-resume-sadaf.streamlit.app)
 - **Paid alternative:** Replace with OpenAI `gpt-4o-mini` + `text-embedding-3-small` for higher throughput and quality
 
 ---

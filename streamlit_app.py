@@ -180,10 +180,42 @@ def search(chunks, embeddings, model, query, k=3):
     return [chunks[i]["text"] for i in top_idx], [chunks[i]["source"] for i in top_idx]
 
 
+def _llm_quota_error(err):
+    """True when the provider refuses for billing or rate reasons (no credits left, too many requests)."""
+    msg = str(err).lower()
+    return any(s in msg for s in ("402", "payment required", "pre-paid credits", "credits", "429",
+                                  "too many requests", "rate limit", "exceeded"))
+
+
+def _clean_passage(text, limit=400):
+    """Drop a leading word fragment left by chunk overlap and cut at a word boundary."""
+    t = " ".join(text.split())
+    if t and (t[0].islower() or t[0] in ",.;:)"):
+        cut = min([i for i in (t.find(". "), t.find(": ")) if i != -1] or [-1])
+        t = t[cut + 2:] if cut != -1 else t
+    if len(t) > limit:
+        t = t[:limit].rsplit(" ", 1)[0].rstrip(",;:") + "..."
+    return t
+
+
+def retrieval_only_answer(docs, reason):
+    """Answer with the most relevant passages when the language model cannot be reached."""
+    note = ("The AI writer is unavailable right now (the free monthly usage limit has been reached), so here are "
+            "the most relevant passages from the profile instead:" if reason == "quota" else
+            "The AI writer could not be reached just now, so here are the most relevant passages from the profile:")
+    passages = "\n\n".join(f"> {_clean_passage(d)}" for d in docs)
+    return f"{note}\n\n{passages}"
+
+
 def ask_rag(chunks, embeddings, embed_model, hf_client, question, k=3):
-    """Full RAG pipeline: retrieve -> build prompt -> generate."""
+    """Full RAG pipeline: retrieve -> build prompt -> generate.
+    If generation fails (for example, no inference credits left), fall back to showing the retrieved
+    passages so the app still answers instead of erroring."""
     docs, sources = search(chunks, embeddings, embed_model, question, k=k)
     context = "\n\n".join(docs)
+
+    if st.session_state.get("llm_mode") == "retrieval-only":
+        return retrieval_only_answer(docs, st.session_state.get("llm_reason", "error")), sources, docs
 
     full_prompt = f"""{SYSTEM_PROMPT}
 
@@ -194,7 +226,13 @@ Question: {question}
 
 Answer:"""
 
-    answer = ask_llm(hf_client, full_prompt)
+    try:
+        answer = ask_llm(hf_client, full_prompt)
+    except Exception as err:
+        reason = "quota" if _llm_quota_error(err) else "error"
+        st.session_state["llm_mode"] = "retrieval-only"     # skip slow failing calls for the rest of the session
+        st.session_state["llm_reason"] = reason
+        return retrieval_only_answer(docs, reason), sources, docs
     return answer, sources, docs
 
 
@@ -225,9 +263,13 @@ with st.sidebar:
     )
     st.divider()
     active = st.session_state.get("active_model", MODEL_ID)
-    st.write(f"**Model:** {active}")
-    if active != MODEL_ID:
-        st.caption(f"Fallback in use: {MODEL_ID} is not currently served by an enabled provider.")
+    if st.session_state.get("llm_mode") == "retrieval-only":
+        st.write("**Mode:** retrieval only")
+        st.caption("Answers show the most relevant passages because the language model is unavailable right now.")
+    else:
+        st.write(f"**Model:** {active}")
+        if active != MODEL_ID:
+            st.caption(f"Fallback in use: {MODEL_ID} is not currently served by an enabled provider.")
     st.divider()
     st.caption("BSAN 6200 | Assignment 5 | Option A")
 
