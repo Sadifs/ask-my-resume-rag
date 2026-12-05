@@ -1,34 +1,28 @@
-# Ask My Resume — RAG Chatbot (Option A)
+# Ask My Resume: RAG Chatbot
 
-**BSAN 6200: Text Mining & Social Media Analytics — Spring 2026**
+A retrieval-augmented chatbot that answers plain-English questions about career documents. Built for Text Mining & Social Media Analytics (LMU MSBA, Spring 2026).
+
+**Live app:** [ask-my-resume-sadaf.streamlit.app](https://ask-my-resume-sadaf.streamlit.app)
 
 **Author:** Sadaf Sarbazi
 
 ---
 
-## 1. Project Title and Option
-
-**Option A — "Ask My Resume" RAG Chatbot**
-
----
-
-## 2. Author
+## 1. Author
 
 **Sadaf Sarbazi**
-
-Email: ssarbazi@lion.lmu.edu
 
 GitHub: [github.com/Sadifs](https://github.com/Sadifs)
 
 ---
 
-## 3. Project Description
+## 2. Project Description
 
 A Retrieval-Augmented Generation (RAG) chatbot that answers questions about my professional background using personal career documents (resume, CV, statement of qualifications, and project write-ups). Users can ask natural-language questions like "What is this person's environmental science background?" and receive grounded, accurate answers pulled directly from source documents. Deployed live on Streamlit Cloud.
 
 ---
 
-## 4. Setup Instructions
+## 3. Setup Instructions
 
 ### Prerequisites
 - Python 3.10+
@@ -58,7 +52,7 @@ Open `notebooks/rag_pipeline.ipynb` in Jupyter and run all cells top-to-bottom.
 
 ---
 
-## 5. Models & Tools Used
+## 4. Models & Tools Used
 
 | Component | Tool / Model |
 |---|---|
@@ -70,7 +64,7 @@ Open `notebooks/rag_pipeline.ipynb` in Jupyter and run all cells top-to-bottom.
 
 ---
 
-## 6. Paid vs. Free Path
+## 5. Paid vs. Free Path
 
 - **Free path used:** HuggingFace Inference API (free tier) for LLM; `sentence-transformers` for local embeddings — no credit card required
 - **When the free tier runs out:** the HuggingFace free tier includes a small monthly allowance. If it is used up (HTTP 402) or the model service is unreachable, the app switches to retrieval-only mode and answers with the most relevant passages instead of an error. Live app: [ask-my-resume-sadaf.streamlit.app](https://ask-my-resume-sadaf.streamlit.app)
@@ -78,7 +72,7 @@ Open `notebooks/rag_pipeline.ipynb` in Jupyter and run all cells top-to-bottom.
 
 ---
 
-## 7. Key Findings
+## 6. Key Findings
 
 - **Chunking:** Paragraph-aware chunking (26 chunks, avg 866 chars) outperformed fixed-size (64 chunks, avg 377 chars) by preserving semantic units from resume and SOQ sections
 - **Evaluation:** Average quality score 4.2/5 across 10 test questions; 0 hallucinations; all 3 out-of-scope questions correctly refused
@@ -87,7 +81,7 @@ Open `notebooks/rag_pipeline.ipynb` in Jupyter and run all cells top-to-bottom.
 
 ---
 
-## 8. File Descriptions
+## 7. File Descriptions
 
 | File / Folder | Description |
 |---|---|
@@ -103,8 +97,8 @@ Open `notebooks/rag_pipeline.ipynb` in Jupyter and run all cells top-to-bottom.
 
 ---
 
-## 9. Live Demo & Repository
+## 8. Live Demo & Repository
 
-**Live app:** [bsan6200-assignment5-ragchatbot.streamlit.app](https://bsan6200-assignment5-ragchatbot.streamlit.app)
+**Live app:** [ask-my-resume-sadaf.streamlit.app](https://ask-my-resume-sadaf.streamlit.app)
 
-**GitHub:** [github.com/Sadifs/bsan6200-assignment5](https://github.com/Sadifs/bsan6200-assignment5)
+**GitHub:** [github.com/Sadifs/ask-my-resume-rag](https://github.com/Sadifs/ask-my-resume-rag)
