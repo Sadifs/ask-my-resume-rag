@@ -1,5 +1,5 @@
 """
-Assignment 5 -- Option A: "Ask My Resume" RAG Chatbot
+"Ask My Resume" RAG Chatbot
 BSAN 6200 | Spring 2026
 
 Run with: python -m streamlit run streamlit_app.py
@@ -271,7 +271,7 @@ with st.sidebar:
         if active != MODEL_ID:
             st.caption(f"Fallback in use: {MODEL_ID} is not currently served by an enabled provider.")
     st.divider()
-    st.caption("BSAN 6200 | Assignment 5 | Option A")
+    st.caption("Built during the LMU M.S. in Business Analytics")
 
 # ── Load documents ──
 # Prefer uploaded files; fall back to local data/ folder
